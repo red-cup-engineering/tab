@@ -6,6 +6,9 @@
   "Make a basic thing."
   (let [thing (or ?base {})]
     (tset thing :set-attributes set-attributes)
+    (when (not thing.log)
+      (lambda thing.log [self level message]
+        (print (.. level ": " (or self.name :???) ", " message))))
     (when ?attributes (thing:set-attributes ?attributes))
     thing))
 

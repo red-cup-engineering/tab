@@ -1,3 +1,4 @@
+(local util (require :util))
 (local timer (require :timer))
 (local maker (require :maker))
 (local basic-thing (require :basic-thing))
@@ -13,6 +14,8 @@
       (lambda dimension.make-thing [dimension ?attributes]
         (let [thing (old-make-thing dimension ?attributes)]
           (set thing.dimension dimension)
+          (lambda thing.destroy [self]
+            (util.remove-value dimension.things self))
           thing)))
     dimension))
 

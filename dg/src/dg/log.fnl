@@ -5,7 +5,7 @@
 (lambda make-log [?file-name ?name ?base]
   (let [name (or ?name :log)
         file-name (or ?file-name name)
-        logger (data-handler.make-data-handler file-name name ?base)
+        logger (data-handler.make-data-handler file-name name ?base [])
         I (util.make-string-inserters name)]
     (tset logger (I.I :submit- :-entry)
           (lambda submit-log-entry [logger entry]

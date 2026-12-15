@@ -15,16 +15,15 @@
       (connection:settimeout server.mudsocket-timeout)
       (let [client (if server.dimension
                        (server.dimension:make-thing)
-                       (basic-thing:make-basic-thing))]
+                       (basic-thing.make-basic-thing))]
         (mud-client.make-mud-client server connection client)
         (each [_ model (pairs server.mud-client-models)]
           (model client))
         (table.insert server.mud-clients client)
         (server:send-mud-server-new-client-message client)))
     (lambda server.disconnect-mud-server-client [server client]
-      (each [key value (pairs server.mud-clients)]
-        (when (= value client.mud-connection)
-          (table.remove server.mud-clients key))))
+      (util.remove-value server.mud-clients client)
+      (when client.destroy (client:destroy)))
     (lambda server.send-mud-server-new-client-message [server client]
       (let [A (util.make-string-appender "\n")]
         (A [(.. "You have connected to "
@@ -47,13 +46,20 @@
     (lambda server.tick-mud-server [server ?repeat]
       (let [new-connection (server.mudsocket:accept)]
         (when new-connection (server:accept-mud-server-connection new-connection)))
-      (each [_ client (pairs server.mud-clients)]
-      (match (client.mud-connection:receive)
-        (nil msg) (server:disconnect-mud-server-client client)
-        input (client:parse-mud-input input))
-      (when (not (= client.mud-output ""))
-        (client.mud-connection:send client.mud-output)
-        (set client.mud-output "")))
+      (for [i (length server.mud-clients) 1 -1]
+        (let [client (. server.mud-clients i)
+              (line err partial-line) (client.mud-connection:receive)]
+          (if (= err :closed)
+              (server:disconnect-mud-server-client client)
+              (do
+                (if line
+                    (do (client:parse-mud-input (.. client.mud-input line))
+                        (set client.mud-input ""))
+                    partial-line
+                    (set client.mud-input (.. client.mud-input partial-line)))
+                (when (not (= client.mud-output ""))
+                  (let [(sent _ last-byte) (client.mud-connection:send client.mud-output)]
+                    (set client.mud-output (client.mud-output:sub (+ 1 (or sent last-byte 0))))))))))
       (when ?repeat
         (server.dimension:schedule-event
          (partial server.tick-mud-server server ?repeat))))

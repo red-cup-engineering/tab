@@ -1,28 +1,44 @@
-(local basic-thing (require :basic-thing))
 (local dictionary (require :dictionary))
+(local area (require :area))
 (local util (require :util))
 
 (lambda make-map [?file ?name ?base]
   (let [name (or ?name :map)
-        base (or ?base (basic-thing.make-basic-thing))
-        f (or ?file name)
-        file (if (. base :folder)
-                 (.. base.folder "/" f)
-                 f)
-        map (dictionary.make-dictionary file name base)
-        I (util.make-string-inserters name)]
+        file-name (or ?file name)
+        file (if (and ?base ?base.folder (not ?base.folder-name))
+                 (.. ?base.folder "/" file-name) file-name)
+        map (dictionary.make-dictionary file name ?base)
+        I (util.make-string-inserters name)
+        submit (I.I :submit- :-item)
+        store (. map submit)
+        rooms {}]
+    (tset map name rooms)
     (tset map (I.I :make- :-item)
-          (lambda make-map-item [map name]
-            {:name name}))
-    (tset map (I.I :submit- :-item)
-          (lambda submit-map-item [map entry]
-            (let [areas (: map (I.P :load-))
-                  area-keys (util.collect-keys areas)
-                  area-id (util.make-id area-keys)
-                  area {area-id entry}]
-              (tset areas area-id entry)
-              (: map (I.P :save-) areas)
-              area)))
+          (lambda make-map-item [self ?label ?description]
+            {:id (util.make-id (util.collect-keys (: self (I.P :load-))))
+             :creation-time (os.time)
+             :name (or ?label :area)
+             :description (or ?description "This is an area.")}))
+    (tset map submit
+          (lambda submit-map-item [self entry]
+            (let [id (or entry.id (util.make-id (util.collect-keys (: self (I.P :load-)))))]
+              (set entry.id id)
+              (store self id entry)
+              {id entry})))
+    (tset map (I.P :start-)
+          (lambda start-map [self]
+            (each [id item (pairs (: self (I.P :load-)))]
+              (let [base (or (. rooms id) (when self.dimension (self.dimension:make-thing)))
+                    room (if (. rooms id) base (area.make-area item base))]
+                (room:set-attributes item)
+                (set room.id id)
+                (lambda room.save-area [r]
+                  (set item.name r.name)
+                  (set item.description r.description)
+                  (set item.id r.id)
+                  (: self submit item))
+                (tset rooms id room)))
+            rooms))
     map))
 
 {: make-map}

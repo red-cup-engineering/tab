@@ -9,6 +9,7 @@
   (let [load-file (io.open (.. path ".fnl") :r)]
     (if load-file
         (let [loaded-data (load-file:read "*all")]
+          (load-file:close)
           (fennel.eval loaded-data))
         (if ?fallback
             (do
@@ -19,25 +20,28 @@
 ;;; sequences
 (lambda find-key [seq query]
   "Return the first key in the SEQuence whose value matches QUERY."
+  (var found nil)
   (each [key val (pairs seq)]
-    (when (= val query) key)))
+    (when (and (= found nil) (= val query)) (set found key)))
+  found)
+(lambda docstring [func] (fennel.doc func))
+(lambda random-value [items]
+  (when (> (length items) 0) (. items (math.random (length items)))))
+(lambda remove-value [items item]
+  (for [i (length items) 1 -1]
+    (when (= (. items i) item) (table.remove items i)))
+  items)
 ;;; tables
 (lambda collect-keys [tab]
   "Return a sequence of TABle's keys."
   (icollect [key _ (pairs tab)] key))
 ;;; strings
 (lambda make-id [?existing]
-  "Generates an ID, dismissing it if its already in EXISTING."
-  (lambda f [x]
-    (var r (- (math.random 16) 1))
-    (set r (or (and (= x :x) (+ r 1)) (+ (% r 4) 9)))
-    (: :0123456789abcdef :sub r r))
-  (let [gen (: :xxxxxxxx :gsub "[xy]" f)]
-    (when ?existing
-      (each [_ id (pairs ?existing)]
-        (when (= gen id)
-          (make-id ?existing))))
-    gen))
+  (lambda generate []
+    (string.format "%04x%04x" (math.random 0 65535) (math.random 0 65535)))
+  (var id (generate))
+  (while (and ?existing (find-key ?existing id)) (set id (generate)))
+  id)
 (lambda make-string-appender [?sep]
   "Return function appender, which encloses a string and optionally accepts an argument (string or list of strings), which if provided will be concatenated to the end of the enclosed string, optionally with the ?SEParator provided (between each string, if a list of strings is provided). If no argument is given to the appender function, the enclosed string is returned."
   (var o "")
@@ -78,4 +82,4 @@
 ;;; time
 (lambda render-time [time]
   (os.date "%Y%m%d:%H%M" time))
-{: save-data : load-data : find-key : collect-keys : make-id : make-string-appender : make-string-inserters : quibble-strings : render-time }
+{: save-data : load-data : find-key : docstring : random-value : remove-value : collect-keys : make-id : make-string-appender : make-string-inserters : quibble-strings : render-time }

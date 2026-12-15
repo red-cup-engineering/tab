@@ -3,7 +3,7 @@
 (local basic-thing (require :basic-thing))
 
 (lambda make-timer [?base ?tick-rate]
-  (let [timer (or ?base (basic-thing:make-basic-thing))]
+  (let [timer (or ?base (basic-thing.make-basic-thing))]
     (timer:set-attributes
      {:tick-count 0 :tick-rate (or ?tick-rate 0.2) :events []})
     (lambda timer.run-time [timer]
@@ -18,7 +18,7 @@
       (set timer.tick-count (+ timer.tick-count 1))
       (let [current-events timer.events]
         (set timer.events [])
-        (each [_ event (pairs current-events)] (event))))
+        (each [_ event (ipairs current-events)] (event))))
     timer))
 
 {: make-timer}

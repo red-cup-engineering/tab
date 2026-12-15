@@ -2,11 +2,13 @@
 
 
 (lambda add-thing [maker thing]
-  (table.insert maker.things thing))
+  (table.insert maker.things thing)
+  (set thing.maker maker)
+  (when maker.dimension (set thing.dimension maker.dimension))
+  maker)
 (lambda make-thing [maker ?attributes]
-  (let [thing (basic-thing:make-basic-thing nil ?attributes)]
+  (let [thing (basic-thing.make-basic-thing nil ?attributes)]
     (maker:add-thing thing)
-    (set thing.maker maker)
     thing))
 (lambda make-maker [?base]
   (let [maker (or ?base (basic-thing.make-basic-thing))]

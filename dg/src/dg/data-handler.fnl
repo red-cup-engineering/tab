@@ -7,9 +7,10 @@
   (let [handler (or ?base (basic-thing.make-basic-thing))
         name (or ?name :data)
         name-file (.. name :-file)
+        file-name (or ?file-name name)
         file (if (. handler :folder-name)
-                 (.. handler.folder-name "/" name)
-                 name)
+                 (.. handler.folder-name "/" file-name)
+                 file-name)
         default (or ?default nil)
         I (util.make-string-inserters name)]
     (handler:set-attributes
