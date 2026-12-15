@@ -58,3 +58,37 @@ At 2022-01-06T19:07:30+00:00, emsenn recorded "Rewrite the bootstraps code" with
 | 19:16:42 | Added | `bootstraps.changelog.make-entry` |
 | 19:16:47 | Added | `bootstraps.changelog.submit-entry` |
 | 19:16:55 | Added | `bootstraps.changelog.ms-entry` |
+
+## Separate worlds and workspaces
+
+The early Digital Garden foyer and Okaga maps reused the same identifiers.
+Choose a single world from `worlds.fnl` when initializing a fresh map. Never
+merge the two by room ID. The server stays offline during construction.
+
+```fennel
+(local dg (require :engine))
+(local worlds (require :worlds))
+(local atlas (dg.make-map :rooms :map (dg.make-folder scratch)))
+(atlas:save-map worlds.digital-garden)
+(local server (dg.make-world "Digital Garden" atlas worlds.spawn.digital-garden))
+```
+
+Supply a fourth argument to `make-world` only when the host provides
+`register` and `verify` methods. Each returns a profile with a name and
+optional roles, or nil. The server stores no passwords. Use
+`attach-editor` only for a client the host authorizes to edit its atlas.
+The tests keep all connections in memory.
+
+Teraum's old `teraum/eastlands/central-plains/west-kingsroad-2` start
+belongs to the separate Teraum world. The Kingsroad and Fort Kelly rooms
+come from that world. A host chooses its own spawn room and logging level.
+
+`make-workspace` takes a trusted local filename stem. A workspace keeps
+projects, operations, tasks, goals, beliefs, inventory and time entries
+together. Load an existing workspace with `ws:load` and persist changes
+with `ws:save`. Clocking in closes the previous interval for that person.
+
+The empty Tabby map and goals list start as an empty atlas and an empty
+workspace goal list. The kitchen prototype held one inventory. Use the
+workspace inventory for it. The garden prompt was "Where does your best
+energy each day go?"

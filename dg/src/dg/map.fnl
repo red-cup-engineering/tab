@@ -29,8 +29,14 @@
           (lambda start-map [self]
             (each [id item (pairs (: self (I.P :load-)))]
               (let [base (or (. rooms id) (when self.dimension (self.dimension:make-thing)))
-                    room (if (. rooms id) base (area.make-area item base))]
-                (room:set-attributes item)
+                    room (if (. rooms id) base (area.make-area nil base))]
+                ;; Keep transient occupants and their functions out of the
+                ;; persisted record. Reopening an atlas keeps live occupants.
+                (each [key value (pairs item)]
+                  (if (or (= key :contents) (= key :lookables))
+                      (when (not (. rooms id))
+                        (tset room key (collect [k v (pairs value)] (values k v))))
+                      (tset room key value)))
                 (set room.id id)
                 (lambda room.destination [r direction]
                   (let [target (. r.exits direction)]
