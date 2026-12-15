@@ -9,6 +9,7 @@
 
 (fn schedule [timer event ?delay]
   (let [delay (or ?delay 1)]
+    (assert (and (= :number (type delay)) (> delay 0) (= (% delay 1) 0)) "Expected a positive number of ticks")
     (if (. timer.events delay)
         (table.insert (. timer.events delay) event)
         (tset timer.events delay [event]))))
@@ -16,19 +17,18 @@
 (fn tick [timer]
   (set timer.count (+ timer.count 1))
   (tab.log :spam (.. "Starting tick #" timer.count))
-  (let [current-events (. timer.events 1)]
-    (tset timer.events 1 nil)
-    (let [ old-schedule (tab.clone-table timer.events)]
-      (each [moment events (pairs old-schedule)]
-        (tset timer.events moment nil)
+  ;; Shift into a new queue before callbacks schedule their own work.
+  (let [queue timer.events]
+    (set timer.events {})
+    (each [moment events (pairs queue)]
+      (when (> moment 1)
         (tset timer.events (- moment 1) events)))
-    (when current-events
-      (each [_ event (pairs current-events)]
-        (event)))))
+    (each [_ event (ipairs (or (. queue 1) []))]
+      (event))))
 
 (fn run [timer]
   (timer:tick)
-  (socket.select nil nil (or timer.rate 0.2))
+  (socket.select nil nil (or timer.rate timer.tick-rate 0.2))
   (timer:run))
 
 {: schedule : tick : run}

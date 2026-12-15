@@ -18,5 +18,13 @@
         (pub-file:flush))
       (tab.log :error "failed to publish library, no library-publish-path")))
 
+(fn search-topics [library query ?section]
+  (let [matches []]
+    (each [_ item (ipairs (or ?section library.items []))]
+      (when (and item.topics (tab.find-element item.topics query))
+        (table.insert matches item)))
+    matches))
+
 {:load ld
+ : search-topics
  : publish-library}

@@ -32,6 +32,12 @@
                   (client:append-mud-output "No match."))))
         (if client.location (client:look client.location)
             (client:append-mud-output "You aren't anyplace."))))
+  (lambda client.mud-commands.move [self direction]
+    (let [here self.location
+          next-room (and here here.destination (here:destination direction))]
+      (if next-room
+          (do (self:move next-room) (self:look next-room))
+          (self:append-mud-output "No exit that way."))))
   client)
 
 {: make-rpg-mud-client}

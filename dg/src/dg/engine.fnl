@@ -9,4 +9,6 @@
  :make-changelog (. (require :changelog) :make-changelog)
  :make-mud-server (. (require :mud-server) :make-mud-server)
  :make-rpg-mud-client (. (require :rpg-mud-client) :make-rpg-mud-client)
+ :make-garden-bed (. (require :garden) :make-garden-bed)
+ :make-carrot (. (require :garden) :make-carrot)
  :util (require :util)}

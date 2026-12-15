@@ -32,10 +32,14 @@
                     room (if (. rooms id) base (area.make-area item base))]
                 (room:set-attributes item)
                 (set room.id id)
+                (lambda room.destination [r direction]
+                  (let [target (. r.exits direction)]
+                    (when target (. rooms target))))
                 (lambda room.save-area [r]
                   (set item.name r.name)
                   (set item.description r.description)
                   (set item.id r.id)
+                  (set item.exits r.exits)
                   (: self submit item))
                 (tset rooms id room)))
             rooms))
