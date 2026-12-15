@@ -92,3 +92,19 @@ The empty Tabby map and goals list start as an empty atlas and an empty
 workspace goal list. The kitchen prototype held one inventory. Use the
 workspace inventory for it. The garden prompt was "Where does your best
 energy each day go?"
+
+## Early digital garden and InfoPonic System
+
+*in midst of a million nightmares, a hold on one dream*
+
+The garden began as a collection of digital resources tended through a
+Fennel engine. Early builds used `fennel RUN.fnl` with a local Telnet
+client on port 4242 or a REPL. The design called for chat channels, a
+reference library, profiles with a `finger` command, colour, MXP and MSSP.
+
+The GAZ InfoPonic System (IPS) organized information from gardening,
+fermenting and other work. Its REPL entry point was `(local ips (require :ips))`.
+It grouped projects, operations and tasks alongside a ledger and timesheet.
+The plan included tracking time for acts within operations, tracking burrow
+aquaponics, and eventually reporting weather. The workspace above carries
+the project and time records forward.
