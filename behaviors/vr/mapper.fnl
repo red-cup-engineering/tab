@@ -19,11 +19,7 @@
   (set mapper.loaded? true))
 
 (fn find-area [mapper id]
-  (local matches [])
-  (each [aid area (pairs mapper.areas)]
-    (when (= aid id)
-      (table.insert matches area)))
-  (. matches 1))
+  (. mapper.areas id))
 
 {:load ld
  : find-area}

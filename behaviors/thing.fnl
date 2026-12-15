@@ -42,7 +42,7 @@
                thing.grammar
                thing.grammar.adjectives)
       (each [_ adjective (pairs adjectives)]
-        (when (not (tab.find-element adjectives adjective))
+        (when (not (tab.find-element thing.grammar.adjectives adjective))
           (set mismatch true))))
     (not mismatch)))
 

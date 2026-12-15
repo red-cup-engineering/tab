@@ -33,13 +33,7 @@
   (set object.location nil))
 (fn search-contents [container term ?matches]
   "Return a list of items in CONTAINER's contents to which the term is a valid reference."
-  (tab.search-things-by-term container.contents term ?matches)
-  (local matches (or ?matches []))
-  (fn search [seq]
-    (each [_ item (pairs seq)]
-      (when (item:term=? term) (table.insert matches item))))
-  (search container.contents)
-  matches)
+  (tab.search-things-by-term container.contents term ?matches))
 
 {: message-contents
  : receive-object
