@@ -1,10 +1,12 @@
 # Digital Garden
 
 The [engine](src/dg/engine.fnl) returns constructors for the garden.
-Loading it leaves the clock and socket stopped. A dimension owns its
-objects and queues work for each tick. An area tracks its contents,
-lookable objects and exits. A map keeps stable area identifiers across
-edits. The RPG client uses the same area search as the object model.
+Loading it leaves the clock and socket stopped.
+A dimension owns its objects and queues work for each tick.
+An area tracks its contents,
+lookable objects and exits.
+A map keeps stable area identifiers across edits.
+The RPG client uses the same area search as the object model.
 
 ## Offline tests
 
@@ -16,18 +18,20 @@ DG_TEST_DIR="$(mktemp -d)" lua fennel --add-fennel-path "$PWD/dg/src/dg/?.fnl" d
 ```
 
 The test uses an in-memory connection and verifies partial input,
-the look command, disconnect cleanup, timer ordering, changelog
-persistence and a map edit. Only open trusted local Fennel data.
+the look command, disconnect cleanup, timer ordering, changelog persistence and a map edit.
+Only open trusted local Fennel data.
 
 ## Walking and planting
 
-A fresh map can start with the five GAZ rooms in `gaz.fnl`. Save that
-table once with the map's save method before starting it. The foyer's
-`out` exit leads to the hub. Use `move south` there to enter the garden.
+A fresh map can start with the five GAZ rooms in `gaz.fnl`.
+Save that table once with the map's save method before starting it.
+The foyer's `out` exit leads to the hub.
+Use `move south` there to enter the garden.
 
-A carrot seed starts in an area. Sowing it transfers it to a garden bed.
-After four fifths of the expected six days, a call to `grow` asks the
-steward whether it sprouted. Only a positive observation records a sprout.
+A carrot seed starts in an area.
+Sowing it transfers it to a garden bed.
+After four fifths of the expected six days, a call to `grow` asks the steward whether it sprouted.
+Only a positive observation records a sprout.
 
 ## Bootstraps 0.1.0
 
@@ -62,8 +66,9 @@ At 2022-01-06T19:07:30+00:00, emsenn recorded "Rewrite the bootstraps code" with
 ## Separate worlds and workspaces
 
 The early Digital Garden foyer and Okaga maps reused the same identifiers.
-Choose a single world from `worlds.fnl` when initializing a fresh map. Never
-merge the two by room ID. The server stays offline during construction.
+Choose a single world from `worlds.fnl` when initializing a fresh map.
+Never merge the two by room ID.
+The server stays offline during construction.
 
 ```fennel
 (local dg (require :engine))
@@ -73,38 +78,37 @@ merge the two by room ID. The server stays offline during construction.
 (local server (dg.make-world "Digital Garden" atlas worlds.spawn.digital-garden))
 ```
 
-Supply a fourth argument to `make-world` only when the host provides
-`register` and `verify` methods. Each returns a profile with a name and
-optional roles, or nil. The server stores no passwords. Use
-`attach-editor` only for a client the host authorizes to edit its atlas.
+Supply a fourth argument to `make-world` only when the host provides `register` and `verify` methods.
+Each returns a profile with a name and optional roles, or nil.
+The server stores no passwords.
+Use `attach-editor` only for a client the host authorizes to edit its atlas.
 The tests keep all connections in memory.
 
-Teraum's old `teraum/eastlands/central-plains/west-kingsroad-2` start
-belongs to the separate Teraum world. The Kingsroad and Fort Kelly rooms
-come from that world. A host chooses its own spawn room and logging level.
+Teraum's old `teraum/eastlands/central-plains/west-kingsroad-2` start belongs to the separate Teraum world.
+The Kingsroad and Fort Kelly rooms come from that world.
+A host chooses its own spawn room and logging level.
 
-`make-workspace` takes a trusted local filename stem. A workspace keeps
-projects, operations, tasks, goals, beliefs, inventory and time entries
-together. Load an existing workspace with `ws:load` and persist changes
-with `ws:save`. Clocking in closes the previous interval for that person.
+`make-workspace` takes a trusted local filename stem.
+A workspace keeps projects, operations, tasks, goals, beliefs, inventory and time entries together.
+Load an existing workspace with `ws:load` and persist changes with `ws:save`.
+Clocking in closes the previous interval for that person.
 
-The empty Tabby map and goals list start as an empty atlas and an empty
-workspace goal list. The kitchen prototype held one inventory. Use the
-workspace inventory for it. The garden prompt was "Where does your best
-energy each day go?"
+The empty Tabby map and goals list start as an empty atlas and an empty workspace goal list.
+The kitchen prototype held one inventory.
+Use the workspace inventory for it.
+The garden prompt was "Where does your best energy each day go?"
 
 ## Early digital garden and InfoPonic System
 
 *in midst of a million nightmares, a hold on one dream*
 
-The garden began as a collection of digital resources tended through a
-Fennel engine. Early builds used `fennel RUN.fnl` with a local Telnet
-client on port 4242 or a REPL. The design called for chat channels, a
-reference library, profiles with a `finger` command, colour, MXP and MSSP.
+The garden began as a collection of digital resources tended through a Fennel engine.
+Early builds used `fennel RUN.fnl` with a local Telnet client on port 4242 or a REPL.
+The design called for chat channels, a reference library, profiles with a `finger` command, colour, MXP and MSSP.
 
 The GAZ InfoPonic System (IPS) organized information from gardening,
-fermenting and other work. Its REPL entry point was `(local ips (require :ips))`.
+fermenting and other work.
+Its REPL entry point was `(local ips (require :ips))`.
 It grouped projects, operations and tasks alongside a ledger and timesheet.
-The plan included tracking time for acts within operations, tracking burrow
-aquaponics, and eventually reporting weather. The workspace above carries
-the project and time records forward.
+The plan included tracking time for acts within operations, tracking burrow aquaponics, and eventually reporting weather.
+The workspace above carries the project and time records forward.

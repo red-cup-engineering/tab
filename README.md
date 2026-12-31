@@ -113,23 +113,21 @@ graph TD
 ## Verification
 
 Run `make test` with Lua 5.4 and `find` available (`make test LUA=lua5.4`
-if the interpreter is version-named). Tests load the vendored Fennel compiler
-and actual TAB source, exercise filesystem scans and folder loading, and check
-that the MUD users handler cannot become ready after a failed scan.
+if the interpreter is version-named).
+Tests load the vendored Fennel compiler
+and actual TAB source, exercise filesystem scans and folder loading, and check that the MUD users handler cannot become ready after a failed scan.
 
-Directory scans raise an error if the child process cannot start or exits
-unsuccessfully. Empty results indicate a successful scan, not missing data.
-Callers that deliberately recover can use `pcall`; required-data loaders let
-the error propagate rather than treating unavailable data as an empty world.
+Directory scans raise an error if the child process cannot start or exits unsuccessfully.
+Empty results indicate a successful scan, not missing data.
+Callers that deliberately recover can use `pcall`;
+required-data loaders let the error propagate rather than treating unavailable data as an empty world.
 
-Scan paths are passed literally to `find`, including spaces, quotes, dollar
-signs and backticks. The optional type is limited to the documented `f` and
-`d` values; invalid types and empty/NUL-containing paths fail before starting
-a process. Scanning uses NUL-delimited `find -print0` output, so embedded
-newlines remain filename data. A read failure, unsuccessful child exit or
-incomplete final record raises an error rather than returning partial names.
-Output is read in 8192-byte chunks, retaining only the unfinished record between
-reads in addition to the returned name list.
+Scan paths are passed literally to `find`, including spaces, quotes, dollar signs and backticks.
+The optional type is limited to the documented `f` and `d` values;
+invalid types and empty/NUL-containing paths fail before starting a process.
+Scanning uses NUL-delimited `find -print0` output, so embedded newlines remain filename data.
+A read failure, unsuccessful child exit or incomplete final record raises an error rather than returning partial names.
+Output is read in 8192-byte chunks, retaining only the unfinished record between reads in addition to the returned name list.
 
 ## Research notes
 
